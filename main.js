@@ -40,6 +40,10 @@ function animate(){
 
     x += 1;
 
+    if ( x > canvas.width -  organisms[0].size) {
+          x = organisms[0].size;
+    }
+
     organisms[0].x = x;
 
  drawOrganism(organisms[0]);
