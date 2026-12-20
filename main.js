@@ -2,7 +2,7 @@ const canvas = document.getElementById("world");
 const ctx = canvas.getContext("2d");
 const width = 600;
 const height = 400;
-const initialPopulation = 25;
+const initialPopulation = 13;
 
 const dpr = window.devicePixelRatio || 1;
 canvas.width = width* dpr;
@@ -23,6 +23,7 @@ const resetBtn = document.getElementById("reset")
 
 
 let organisms = [];
+let foodParticles = [];
 const organismsImg = [];
 const img = [
     "assest/bac.png",
@@ -32,6 +33,10 @@ const img = [
        "assest/bac5.png",
         "assest/bac6.png",
 ];
+
+const foodImg = new Image();
+foodImg.src = "assest/particle.png";
+
 let running = false;
 let generation = 1;
 
@@ -58,6 +63,34 @@ function createOrganisms() {
     }
 }
 
+function createFood( count=30) {
+    foodParticles = [];
+
+    for ( let i = 0; i < count; i++) { 
+        foodParticles.push ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            energy: 20,
+            size: Math.random() * 6 + 10
+        });
+    }
+
+    }
+
+    function drawFood() {
+
+        if(!foodImg.complete || !foodImg.naturalWidth) return;
+
+        for(let food of foodParticles) {
+              ctx.drawImage(
+            foodImg,
+            food.x - food.size / 2,
+            food.y - food.size / 2,
+            food.size,
+            food.size
+        );
+        }
+    }
 
 function drawOrganism(o) {
    const imgs = organismsImg[o.type];
@@ -96,7 +129,7 @@ function updateStats() {
 
 
     populationText.textContent = population;
-    foodText.textContent = 0;
+    foodText.textContent = foodParticles.length;
     generationText.textContent = generation;
 
     energyText.textContent = Math.floor(avgEnergy);
@@ -110,6 +143,8 @@ function updateStats() {
 function drawScene() {
     ctx.clearRect(0, 0, width, height);
 
+    drawFood();
+    
     for (let o of organisms) {
         if (o.energy > 0) {
             drawOrganism(o); 
@@ -128,25 +163,100 @@ function drawScene() {
      updateStats();
 }
 
+
+function addFood(x,y) {
+    foodParticles.push({
+        x:x,
+        y:y,
+        energy:20,
+        size: Math.random() * 6 + 10
+    });
+
+     drawScene();
+}
+
+canvas.addEventListener("click", (event) => {
+    const rect = canvas.getBoundingClientRect();
+
+    const x = (event.clientX - rect.left) * width / rect.width;
+    const y = (event.clientY - rect.top) * height / rect.height;
+    addFood(x, y);
+})
+
 function animate() {
     if (!running) return;
 
     for (let o of organisms) {
         if (o.energy <= 0) continue;
 
-        o.x += o.vx * o.speed;
-        o.y += o.vy * o.speed;
+     let nearestFood = null;
+     let nearestDistance = Infinity;
 
-        o.energy -= 0.05;
-        o.energy = Math.max(0, o.energy);
+    for (let food  of foodParticles) {
+        let distance = Math.hypot(
+            food.x - o.x,
+            food.y - o.y
+        );
 
-        if (o.x > width - o.size || o.x < o.size) {
-            o.vx *= -1;
+        if (distance < nearestDistance) {
+            nearestDistance = distance;
+            nearestFood = food;
+        }
+    }
+
+    if (nearestFood) {
+
+        let dx = nearestFood.x - o.x;
+        let dy = nearestFood.y - o.y;
+
+        let distance = Math.hypot(dx,dy);
+
+        if (distance > 0) {
+            let tarVX = dx / distance;
+            let tarVY = dy / distance;
+
+            const steering = 0.04;
+
+              o.vx += (tarVX - o.vx) * steering;
+              o.vy += (tarVY - o.vy) * steering;
+        }
+    }
+
+    o.x += o.vx * o.speed;
+    o.y += o.vy * o.speed;
+
+    if (nearestFood) {
+        let distance = Math.hypot(
+            
+            nearestFood.x - o.x,
+            nearestFood.y - o.y
+
+        );
+
+        if (distance < o.size + nearestFood.size / 2) {
+
+            o.energy = Math.min( 100, o.energy + nearestFood.energy);
+
+            let index = foodParticles.indexOf(nearestFood);
+
+             if (index !== -1) {
+             foodParticles.splice(index, 1);
         }
 
-        if (o.y > height - o.size || o.y < o.size) {
-            o.vy *= -1;
-        }
+    }
+        
+    }
+
+    o.energy = Math.max(0,o.energy - 0.05);
+
+    if(o.x > width - o.size || o.x < o.size) {
+        o.vx *= -1;
+    }
+
+    if ( o.y > height - o.size || o.y < o.size) {
+        o.vy *= -1;
+
+    };
     }
 
     drawScene();
@@ -179,8 +289,10 @@ resetBtn.addEventListener("click", function() {
     generation = 1;
 
     createOrganisms();
+    createFood(20);
     drawScene();
 });
 
 createOrganisms();
+createFood(30);
 drawScene();
