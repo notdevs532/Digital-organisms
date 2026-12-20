@@ -153,8 +153,9 @@ function drawScene() {
 
     const firstAlive = organisms.find(o => o.energy > 0);
 
-     ctx.fillStyle = "white";
-    ctx.font = "14px Arial";
+     ctx.fillStyle = "#D5F5EC";
+    ctx.font = "15px  sans-serif";
+
 
     ctx.fillText( firstAlive ? "Energy:" + Math.floor(firstAlive.energy )
      : "No living organisms",   20,  30

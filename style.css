@@ -79,5 +79,45 @@ button{
     border: 1px solid #D5F5EC;
     border-radius: 5px;
     color: #D5F5EC;
+      cursor: pointer;
+}
+
+.sim{
+    position: relative;
+}
+
+.field{
+    position: absolute;
+    top:16px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    padding: 9px 12px;
+    gap:30px;
+    background: #002319;
+    border: 1px solid #006724 ;
+    border-radius: 5px;
+    font-family: 'Open Sans', sans-serif;
+    pointer-events: none;
+    z-index: 2;
+
+}
+
+.hint {
+    color: #D5F5EC;
+    font-size: 23px;
+}
+
+.field-hint strong {
+    display: block;
+    color: #D5F5EC;
+    font-size: 10px;
+    letter-spacing: 1px;
+
+}
+
+
+#world {
+    cursor: crosshair;
 }
 
