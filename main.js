@@ -2,7 +2,7 @@ const canvas = document.getElementById("world");
 const ctx = canvas.getContext("2d");
 const width = 600;
 const height = 400;
-const initialPopulation = 10;
+const initialPopulation = 25;
 
 const dpr = window.devicePixelRatio || 1;
 canvas.width = width* dpr;
@@ -23,8 +23,23 @@ const resetBtn = document.getElementById("reset")
 
 
 let organisms = [];
+const organismsImg = [];
+const img = [
+    "assest/bac.png",
+    "assest/bac2.png",
+     "assest/bac3.png",
+      "assest/bac4.png",
+       "assest/bac5.png",
+        "assest/bac6.png",
+];
 let running = false;
 let generation = 1;
+
+img.forEach((src) => {
+    const imgs = new Image();
+    imgs.src = src;
+    organismsImg.push(imgs)
+});
 
 function createOrganisms() {
     organisms = [];
@@ -37,31 +52,26 @@ function createOrganisms() {
             vy: (Math.random() - 0.5) * 2,
             energy: 100,
             speed: 1,
-            size: 8
+            size: 13,
+            type:Math.floor(Math.random() * 6)
         });
     }
 }
 
 
 function drawOrganism(o) {
-    ctx.beginPath();
+   const imgs = organismsImg[o.type];
 
-    ctx.arc(
-        o.x,
-        o.y,
-        o.size,
-        0,
-        Math.PI * 2
+   if(!imgs || !imgs.complete || imgs.naturalWidth === 0){return;}
+   
+   ctx.drawImage(
+    imgs,
+    o.x - o.size,
+    o.y - o.size,
+    o.size * 2,
+    o.size * 2
 
     );
-
-    ctx.fillStyle = "#0c5800";
-     ctx.fill();
-
-     ctx.strokeStyle = "#035800";
-     ctx.lineWidth = 1;
-     ctx.stroke();
-     
 
 }
 for (let i = 0; i < organisms.length; i++) {
