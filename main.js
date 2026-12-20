@@ -2,6 +2,7 @@ const canvas = document.getElementById("world");
 const ctx = canvas.getContext("2d");
 const width = 600;
 const height = 400;
+const initialPopulation = 10;
 
 const dpr = window.devicePixelRatio || 1;
 canvas.width = width* dpr;
@@ -9,20 +10,38 @@ canvas.height = height* dpr;
 
 ctx.scale(dpr,dpr);
 
-let organisms = [];
+const populationText = document.getElementById("population")
+const foodText = document.getElementById("food")
+const generationText = document.getElementById("gen")
+const energyText = document.getElementById("energy")
+const bacteriaText = document.getElementById("bacteria")
+const rateText = document.getElementById("rate")
+const virusText = document.getElementById("virus")
 
-for (let i = 0; i <10; i++) {
-    let organism = {
-    x: Math.random() * width,
-    y:Math.random() * height,
-    vx:(Math.random()-0.5) * 2,
-    vy:(Math.random()-0.5) * 2,
-    energy: 100,
-    speed: 1,
-    size:8
+const startBtn = document.getElementById("start")
+const resetBtn = document.getElementById("reset")
+
+
+let organisms = [];
+let running = false;
+let generation = 1;
+
+function createOrganisms() {
+    organisms = [];
+
+    for (let i = 0; i < initialPopulation; i++) {
+        organisms.push({
+            x: Math.random() * (width - 20) + 10,
+            y: Math.random() * (height - 20) + 10,
+            vx: (Math.random() - 0.5) * 2,
+            vy: (Math.random() - 0.5) * 2,
+            energy: 100,
+            speed: 1,
+            size: 8
+        });
+    }
 }
-organisms.push(organism);
-}
+
 
 function drawOrganism(o) {
     ctx.beginPath();
@@ -51,52 +70,107 @@ for (let i = 0; i < organisms.length; i++) {
 
 let x = 200;
 
-function animate(){
-    ctx.clearRect(0,0,900,500);
+function updateStats() {
+    const alive = organisms.filter(o => o.energy > 0)
+    const population = alive.length;
 
+    let totalEnergy = 0;
 
-        for (let i = 0; i < organisms.length; i++) {
-    let o = organisms[i];
-
-    o.x += o.vx;
-    o.y += o.vy;
-
-    o.energy -= 0.05;
-
-    o.energy = Math.max(0, o.energy);
-
-    if (o.x > width - o.size || o.x < o.size) {
-        o.vx *= -1;
+    for(let o of alive) {
+        totalEnergy += o.energy;
     }
 
-    if (o.y > height - o.size || o.y < o.size) {
-        o.vy *= -1;
+    const avgEnergy = population > 0 ? totalEnergy / population: 0;
+
+    const survival = (population / initialPopulation) * 100;
+
+
+    populationText.textContent = population;
+    foodText.textContent = 0;
+    generationText.textContent = generation;
+
+    energyText.textContent = Math.floor(avgEnergy);
+    rateText.textContent = Math.floor(survival) + "%";
+
+    bacteriaText.textContent = population;
+    virusText.textContent = "0";
+}
+
+
+function drawScene() {
+    ctx.clearRect(0, 0, width, height);
+
+    for (let o of organisms) {
+        if (o.energy > 0) {
+            drawOrganism(o); 
+        }
     }
 
+    const firstAlive = organisms.find(o => o.energy > 0);
 
+     ctx.fillStyle = "white";
+    ctx.font = "14px Arial";
 
-    drawOrganism(o);
- }
- 
+    ctx.fillText( firstAlive ? "Energy:" + Math.floor(firstAlive.energy )
+     : "No living organisms",   20,  30
+    );
 
- console.log(organisms[0].energy);
+     updateStats();
+}
 
+function animate() {
+    if (!running) return;
 
+    for (let o of organisms) {
+        if (o.energy <= 0) continue;
 
- ctx.fillStyle = "white";
- ctx.font = "14px Arial";
- ctx.strokeStyle = "white";
- ctx.lineWidth = 1;
-     
+        o.x += o.vx * o.speed;
+        o.y += o.vy * o.speed;
 
- ctx.fillText (
-    "Energy:" + Math.floor(organisms[0].energy),
-       20,
-    30
+        o.energy -= 0.05;
+        o.energy = Math.max(0, o.energy);
 
- )
+        if (o.x > width - o.size || o.x < o.size) {
+            o.vx *= -1;
+        }
+
+        if (o.y > height - o.size || o.y < o.size) {
+            o.vy *= -1;
+        }
+    }
+
+    drawScene();
 
     requestAnimationFrame(animate);
 }
 
-animate();
+
+startBtn.addEventListener("click", function() {
+    running = !running;
+
+    if (running) {
+        startBtn.textContent = "PAUSE";
+        animate();
+}
+        else {
+            startBtn.textContent = "START";
+
+
+        }
+    
+
+});
+
+resetBtn.addEventListener("click", function() {
+    running = false;
+
+    startBtn.textContent = "START";
+
+    generation = 1;
+
+    createOrganisms();
+    drawScene();
+});
+
+createOrganisms();
+drawScene();

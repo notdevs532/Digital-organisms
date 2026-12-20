@@ -69,22 +69,15 @@ aside{
     font-weight: 400;
     padding: 25px;
     line-height: 3;
-    font-size: 12px;
+    font-size: 121px;
 }
 
 button{
     padding: 10px 7px;
     margin: 5px 0;
-    background:  transparent;
-    border: 1px solid #240a0e;
+    background: #003929;
+    border: 1px solid #D5F5EC;
     border-radius: 5px;
-    color: #240a0e;
+    color: #D5F5EC;
 }
 
-button.hover {
-    background-color: #D5F5EC;
-    background: #027555;
-    border-color:#071A1c ;
-    transform: scale(3px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-}
