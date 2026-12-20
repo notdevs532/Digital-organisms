@@ -5,21 +5,24 @@ const height = 400;
 
 const dpr = window.devicePixelRatio || 1;
 canvas.width = width* dpr;
-canvas.width = width * dpr;
 canvas.height = height* dpr;
 
 ctx.scale(dpr,dpr);
 
 let organisms = [];
 
-let organism = {
-    x: 200,
-    y:200,
+for (let i = 0; i <10; i++) {
+    let organism = {
+    x: Math.random() * width,
+    y:Math.random() * height,
+    vx:(Math.random()-0.5) * 2,
+    vy:(Math.random()-0.5) * 2,
     energy: 100,
     speed: 1,
     size:8
 }
 organisms.push(organism);
+}
 
 function drawOrganism(o) {
     ctx.beginPath();
@@ -33,37 +36,52 @@ function drawOrganism(o) {
 
     );
 
-    ctx.fillStyle = "#64E6CE";
+    ctx.fillStyle = "#0c5800";
      ctx.fill();
 
-     ctx.strokeStyle = "#C5FFF4";
+     ctx.strokeStyle = "#035800";
      ctx.lineWidth = 1;
      ctx.stroke();
      
 
 }
-drawOrganism(organisms[0]);
+for (let i = 0; i < organisms.length; i++) {
+    drawOrganism(organisms[i]);
+}
 
 let x = 200;
 
 function animate(){
-    ctx.clearRect(0,0,  canvas.width, canvas.height);
+    ctx.clearRect(0,0,900,500);
 
-    if(organisms[0].energy >0) {
-        x += organisms[0].speed;
+
+        for (let i = 0; i < organisms.length; i++) {
+    let o = organisms[i];
+
+    o.x += o.vx;
+    o.y += o.vy;
+
+    o.energy -= 0.05;
+
+    o.energy = Math.max(0, o.energy);
+
+    if (o.x > width - o.size || o.x < o.size) {
+        o.vx *= -1;
     }
 
-    if ( x > canvas.width -  organisms[0].size) {
-          x = organisms[0].size;
+    if (o.y > height - o.size || o.y < o.size) {
+        o.vy *= -1;
     }
 
-    organisms[0].x = x;
-     organisms[0].energy -=0.05;
 
- drawOrganism(organisms[0]);
+
+    drawOrganism(o);
+ }
+ 
+
  console.log(organisms[0].energy);
 
- drawOrganism(organisms[0]);
+
 
  ctx.fillStyle = "white";
  ctx.font = "14px Arial";

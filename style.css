@@ -5,7 +5,7 @@
 }
 
 body {
-    background: #024e5b;
+    background: #EFECE4;
     color: #D5F5EC;
    
    
@@ -13,60 +13,78 @@ body {
 
 header {
     padding: 24px;
-    color: #dbbbc0;
+    color: #240a0e;
     display: flex;
     justify-content:space-between;
     
 }
 
 header h1 {
-    color: #dbbbc0;
-    letter-spacing: 2px;
-     font-weight: 900;
+    color: #240a0e;
+    letter-spacing: 1px;
+     font-weight: 700;
       font-family:'Montserrat',sans-serif;
-      font-size: 36px;
+      font-size: 29px;
+      margin-left: 20px ;
+      
 }
-header p {
-    font-weight: 900;
-    font-family:'Montserrat',sans-serif;
-    color: #dbbbc0;
-    font-size:23px;
-    margin: 10px,0,19px;
 
-}
 
 main {
     display: grid;
     grid-template-columns: 1fr 250px;
-    min-height: 85vh;
+    max-height: 75vh;
+    margin-left: 30px;
 }
 
 .sim {
     min-width: none;
-    background: #091F21;
-    padding: 11px;
+    background: #071A1c;
+    padding: 6px 11px;
 }
 
 canvas {
     width: 100%;
-    height: auto;
+    height:500px;
     display: block;
-}
+    background: #071A1c;
 
+    background-image:
+        repeating-linear-gradient(
+            0deg,
+            transparent 0px,
+            transparent 39px,
+            rgba(120, 200, 190, 0.22) 40px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            transparent 0px,
+            transparent 39px,
+            rgba(120, 200, 190, 0.22) 40px
+        );
+}
 aside{
-    color: #dbbbc0;
+    color: #240a0e;
     font-family: 'Open Sans', sans-serif;
     font-weight: 400;
     padding: 25px;
     line-height: 3;
-
+    font-size: 12px;
 }
 
 button{
-    padding: 10px;
+    padding: 10px 7px;
     margin: 5px 0;
     background:  transparent;
-    border: 1px solid #dbbbc0;
-    color: #dbbbc0;
-    cursor: crosshair;
+    border: 1px solid #240a0e;
+    border-radius: 5px;
+    color: #240a0e;
+}
+
+button.hover {
+    background-color: #D5F5EC;
+    background: #027555;
+    border-color:#071A1c ;
+    transform: scale(3px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
