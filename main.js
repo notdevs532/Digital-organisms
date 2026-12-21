@@ -9,7 +9,9 @@ canvas.width = width* dpr;
 canvas.height = height* dpr;
 
 ctx.scale(dpr,dpr);
-
+const populationMax= 100;
+const reproduction_energy = 80;
+const reproductionTime = 300;
 const populationText = document.getElementById("population")
 const foodText = document.getElementById("food")
 const generationText = document.getElementById("gen")
@@ -20,8 +22,9 @@ const virusText = document.getElementById("virus")
 
 const startBtn = document.getElementById("start")
 const resetBtn = document.getElementById("reset")
+const eventMessage = document.getElementById("event-message")
 
-
+let msgTime;
 let organisms = [];
 let foodParticles = [];
 const organismsImg = [];
@@ -58,8 +61,13 @@ function createOrganisms() {
             energy: 100,
             speed: 1,
             size: 13,
+            generation: 1,
+            reproductionCooltime:reproductionTime,
+            isFounder:true,
             type:Math.floor(Math.random() * 6)
         });
+
+
     }
 }
 
@@ -111,6 +119,45 @@ for (let i = 0; i < organisms.length; i++) {
     drawOrganism(organisms[i]);
 }
 
+
+function createOffspring(parent) {
+    const childEnergy = parent.energy / 2;
+
+    parent.energy = childEnergy;
+    parent.reproductionCooltime = reproductionTime;
+
+
+    const child = {
+        x: Math.max(14,Math.min(width - 14, parent.x + (Math.random() - 0.5 ) *  24)),
+
+        y: Math.max(14,Math.min(height - 14, parent.y + (Math.random() - 0.5 ) *  24)),
+
+        vx: parent.vx + (Math.random() - 0.5) * 0.2,
+        vy: parent.vy + (Math.random() - 0.5) * 0.2,
+
+        energy: childEnergy,
+
+        speed: Math.max(0.7, Math.min(1.3,
+            parent.speed + (Math.random() - 0.5) * 0.1
+        )),
+
+        size: parent.size * (0.95 + Math.random() * 0.1),
+
+        type: parent.type,
+
+        generation:  parent.generation + 1,
+
+        reproductionCooltime: reproductionTime,
+
+        isFounder: false
+    };
+
+    generation = Math.max(generation, child.generation);
+
+    return child;
+}
+
+
 let x = 200;
 
 function updateStats() {
@@ -125,7 +172,10 @@ function updateStats() {
 
     const avgEnergy = population > 0 ? totalEnergy / population: 0;
 
-    const survival = (population / initialPopulation) * 100;
+    const founderAlive = alive.filter(  o => o.isFounder
+            ).length;
+
+            const survival = ( founderAlive / initialPopulation) * 100;
 
 
     populationText.textContent = population;
@@ -137,6 +187,7 @@ function updateStats() {
 
     bacteriaText.textContent = population;
     virusText.textContent = "0";
+    
 }
 
 
@@ -184,11 +235,31 @@ canvas.addEventListener("click", (event) => {
     addFood(x, y);
 })
 
+function msgtime(message)  {
+    eventMessage.textContent =  message;
+
+    clearTimeout(msgTime);
+
+    msgTime = setTimeout(() => {
+      eventMessage.textContent = "";
+    },10000);
+}
+
+
 function animate() {
     if (!running) return;
 
+    const offspring = [];
+
+
+    let livingCount =  organisms.filter( o => o.energy > 0).length;
+
     for (let o of organisms) {
         if (o.energy <= 0) continue;
+
+        if (o.reproductionCooltime > 0) {
+    o.reproductionCooltime--;
+}
 
      let nearestFood = null;
      let nearestDistance = Infinity;
@@ -223,6 +294,18 @@ function animate() {
         }
     }
 
+    if (
+        o.energy >= reproduction_energy &&  o.reproductionCooltime === 0 && livingCount + offspring.length < populationMax
+    ){
+        const child = createOffspring(o);
+        offspring.push(child);
+
+        msgtime (" A new bacterium has been created");
+
+    };
+
+
+
     o.x += o.vx * o.speed;
     o.y += o.vy * o.speed;
 
@@ -248,6 +331,7 @@ function animate() {
         
     }
 
+
     o.energy = Math.max(0,o.energy - 0.05);
 
     if(o.x > width - o.size || o.x < o.size) {
@@ -259,6 +343,8 @@ function animate() {
 
     };
     }
+
+    organisms.push(...offspring);
 
     drawScene();
 
@@ -289,8 +375,14 @@ resetBtn.addEventListener("click", function() {
 
     generation = 1;
 
+   
     createOrganisms();
     createFood(20);
+
+     eventMessage.textContent =
+        "Waiting for biological events...";
+
+    
     drawScene();
 });
 
